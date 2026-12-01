@@ -63,6 +63,7 @@ ul{list-style:none;margin:0;padding:0;background:var(--paper);border:1px solid v
 .foot .acts{display:flex;gap:8px}
 .ghost{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:8px 12px;cursor:pointer}
 .ghost.warn{border-color:var(--ai);color:var(--ai)}
+.medi{display:inline-block;margin-top:6px;color:var(--ai);font-size:.9rem;font-weight:700;text-decoration:none}
 .note{background:var(--ai-soft);border-radius:10px;padding:10px 14px;font-size:.88rem;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 @media (prefers-reduced-motion:no-preference){.ring circle.p{transition:stroke-dashoffset .4s ease}}
 </style>
@@ -73,6 +74,7 @@ ul{list-style:none;margin:0;padding:0;background:var(--paper);border:1px solid v
     <div>
       <h1>きょうのやりたいこと</h1>
       <div class="date" id="date"></div>
+      <a class="medi" href="meditation.html">5分瞑想する →</a>
     </div>
     <div class="ring" aria-label="達成度">
       <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--line)" stroke-width="3"/><circle class="p" id="prog" cx="18" cy="18" r="15.5" fill="none" stroke="var(--ai)" stroke-width="3" stroke-linecap="round" stroke-dasharray="97.4" stroke-dashoffset="97.4"/></svg>

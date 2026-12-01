@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>5分瞑想</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#141a2e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+/* VOICE everyday, hushed
+   IDEA a moon over still water that swells and settles with the breath
+   PICTURE the breathing moon with a time ring around it, drawn large
+   COLOUR night indigo ground, moonlight cream, soft gold accent
+   TYPE Klee One display + Zen Kaku Gothic New text
+   LAYOUT one screen: title top, moon centre, controls under it */
+:root{color-scheme:dark;--bg:#141a2e;--bg2:#1d2540;--ink:#eef0f6;--muted:#a3abc4;--moon:#f6efd8;--gold:#e8c983;--line:#2e3858}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 50% 30%,var(--bg2),var(--bg) 70%);background-color:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;
+  padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));
+  padding-top:calc(env(safe-area-inset-top,0px) + 16px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 20px)}
+.wrap{max-width:520px;height:100%;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-family:"Klee One","Hiragino Mincho ProN",serif;font-weight:600;font-size:clamp(1.7rem,7vw,2.3rem);line-height:1.1;letter-spacing:-.01em;margin:0}
+.back{color:var(--muted);text-decoration:none;font-size:.9rem;padding:8px 4px}
+.stage{flex:1;min-height:320px;display:grid;place-items:center;position:relative}
+.stage svg{width:min(100%,58svh,440px);height:auto;overflow:visible}
+.ring{transform:rotate(-90deg);transform-origin:50% 50%}
+.moon{transform-origin:150px 150px;transform:scale(.62);transition:transform 4s cubic-bezier(.45,0,.4,1)}
+.ripple{transform-origin:150px 150px;opacity:.0}
+.center{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;text-align:center}
+.time{font-size:clamp(2.6rem,12vw,4.2rem);font-weight:500;font-variant-numeric:tabular-nums;color:#1a2033;line-height:1;letter-spacing:.02em}
+.cue{font-family:"Klee One",serif;font-size:1.1rem;color:#3b4366;margin-top:6px;min-height:1.6em}
+.durs{display:flex;justify-content:center;gap:8px}
+.durs button{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:8px 16px;font:inherit;font-size:.95rem;cursor:pointer;min-height:44px}
+.durs button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.durs button:disabled{opacity:.4;cursor:default}
+.ctrls{display:flex;justify-content:center;gap:10px}
+.btn{border:0;border-radius:999px;font:inherit;font-weight:700;cursor:pointer;min-height:52px;padding:0 28px}
+.main{background:var(--gold);color:#1a2033;min-width:160px;font-size:1.05rem}
+.sub{background:transparent;color:var(--muted);border:1px solid var(--line)}
+button:focus-visible,.back:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.opts{display:flex;justify-content:center;gap:18px;color:var(--muted);font-size:.9rem;flex-wrap:wrap}
+.opts label{display:flex;gap:6px;align-items:center;cursor:pointer;min-height:36px}
+.opts input{accent-color:var(--gold);width:18px;height:18px;margin:0}
+.done{text-align:center;color:var(--gold);font-family:"Klee One",serif;font-size:1.1rem;margin:0}
+@media (prefers-reduced-motion:reduce){.moon{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>5分瞑想</h1>
+    <a class="back" id="back" href="./">← やりたいこと</a>
+  </header>
+
+  <div class="stage">
+    <svg viewBox="0 0 300 300" aria-hidden="true">
+      <defs>
+        <radialGradient id="mg" cx="42%" cy="38%" r="70%"><stop offset="0" stop-color="#fffaea"/><stop offset="1" stop-color="#ecdfb8"/></radialGradient>
+        <radialGradient id="glow"><stop offset=".55" stop-color="#f6efd8" stop-opacity=".22"/><stop offset="1" stop-color="#f6efd8" stop-opacity="0"/></radialGradient>
+      </defs>
+      <circle cx="150" cy="150" r="146" fill="none" stroke="var(--line)" stroke-width="3"/>
+      <circle class="ring" id="ring" cx="150" cy="150" r="146" fill="none" stroke="var(--gold)" stroke-width="3" stroke-linecap="round" stroke-dasharray="917.3" stroke-dashoffset="0"/>
+      <g class="moon" id="moon">
+        <circle cx="150" cy="150" r="150" fill="url(#glow)"/>
+        <circle cx="150" cy="150" r="118" fill="url(#mg)"/>
+        <circle cx="112" cy="122" r="14" fill="#e3d4a8" opacity=".45"/>
+        <circle cx="186" cy="178" r="20" fill="#e3d4a8" opacity=".35"/>
+        <circle cx="170" cy="104" r="8" fill="#e3d4a8" opacity=".4"/>
+      </g>
+    </svg>
+    <div class="center"><div><div class="time" id="time">5:00</div><div class="cue" id="cue">楽な姿勢で</div></div></div>
+  </div>
+
+  <p class="done" id="done" hidden>おつかれさまでした。</p>
+
+  <div class="durs" id="durs">
+    <button type="button" data-m="3" aria-pressed="false">3分</button>
+    <button type="button" data-m="5" aria-pressed="true">5分</button>
+    <button type="button" data-m="10" aria-pressed="false">10分</button>
+  </div>
+  <div class="ctrls">
+    <button class="btn main" id="go" type="button">はじめる</button>
+    <button class="btn sub" id="reset" type="button" hidden>やめる</button>
+  </div>
+  <div class="opts">
+    <label><input type="checkbox" id="sound" checked>鐘の音</label>
+    <label><input type="checkbox" id="guide" checked>呼吸ガイド（4秒吸う・6秒吐く）</label>
+  </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const IN=4,OUT=6,CIRC=917.3;
+let mins=5,total=300,left=300,running=false,startAt=0,base=300,tick=null,breathT=null,lock=null,ctx=null;
+
+function fmt(s){s=Math.max(0,Math.ceil(s));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}
+function paint(){$('time').textContent=fmt(left);$('ring').style.strokeDashoffset=CIRC*(1-left/total)}
+
+function bell(n=1){
+  if(!$('sound').checked)return;
+  try{
+    ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==='suspended')ctx.resume();
+    for(let k=0;k<n;k++){
+      const t0=ctx.currentTime+k*2.2;
+      [[528,1,.32],[1056*1.003,.5,.12],[1584*1.01,.35,.06],[396,.8,.08]].forEach(([f,len,g])=>{
+        const o=ctx.createOscillator(),v=ctx.createGain();
+        o.type='sine';o.frequency.value=f;
+        v.gain.setValueAtTime(0,t0);v.gain.linearRampToValueAtTime(g,t0+.01);
+        v.gain.exponentialRampToValueAtTime(.0001,t0+6*len);
+        o.connect(v).connect(ctx.destination);o.start(t0);o.stop(t0+6*len+.1);
+      });
+    }
+  }catch(e){}
+}
+
+function breathe(){
+  clearTimeout(breathT);
+  const m=$('moon');
+  if(!running){m.style.transitionDuration='1.5s';m.style.transform='scale(.62)';return}
+  if(!$('guide').checked){m.style.transform='scale(.8)';$('cue').textContent='';return}
+  const el=(base-left)%(IN+OUT);
+  if(el<IN){m.style.transitionDuration=(IN-el)+'s';m.style.transform='scale(1)';$('cue').textContent='吸って';breathT=setTimeout(breathe,(IN-el)*1000)}
+  else{m.style.transitionDuration=(IN+OUT-el)+'s';m.style.transform='scale(.62)';$('cue').textContent='吐いて';breathT=setTimeout(breathe,(IN+OUT-el)*1000)}
+}
+
+async function keepAwake(on){
+  try{
+    if(on&&'wakeLock' in navigator&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}
+    if(!on&&lock){await lock.release();lock=null}
+  }catch(e){}
+}
+
+function loop(){
+  left=base-(performance.now()-startAt)/1000;
+  if(left<=0){finish();return}
+  paint();
+}
+function start(){
+  running=true;startAt=performance.now();base=left;
+  tick=setInterval(loop,250);
+  $('go').textContent='一時停止';$('reset').hidden=false;$('done').hidden=true;
+  document.querySelectorAll('#durs button').forEach(b=>b.disabled=true);
+  keepAwake(true);breathe();
+}
+function pause(){
+  running=false;clearInterval(tick);loop();
+  $('go').textContent='つづける';$('cue').textContent='ひと休み';keepAwake(false);breathe();
+}
+function reset(){
+  running=false;clearInterval(tick);left=total;base=total;paint();
+  $('go').textContent='はじめる';$('reset').hidden=true;$('cue').textContent='楽な姿勢で';
+  document.querySelectorAll('#durs button').forEach(b=>b.disabled=false);
+  keepAwake(false);breathe();
+}
+function finish(){
+  bell(3);reset();left=0;paint();$('ring').style.strokeDashoffset=0;
+  $('cue').textContent='ゆっくり目を開けて';$('done').hidden=false;$('time').textContent='0:00';
+  left=total;
+}
+
+$('go').onclick=()=>{
+  if(running)return pause();
+  if(left>=total||left<=0){left=total;bell(1)}
+  start();
+};
+$('reset').onclick=reset;
+$('guide').onchange=breathe;
+$('durs').onclick=e=>{
+  const b=e.target.closest('button');if(!b||running)return;
+  mins=+b.dataset.m;total=left=base=mins*60;
+  document.querySelectorAll('#durs button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  $('done').hidden=true;$('cue').textContent='楽な姿勢で';paint();
+};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&running){keepAwake(true);loop();breathe()}});
+paint();
+}
+</script>
+</body>
+</html>
