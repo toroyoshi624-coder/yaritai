@@ -91,6 +91,7 @@ button:focus-visible,.back:focus-visible{outline:2px solid var(--gold);outline-o
   </div>
   <div class="opts">
     <label><input type="checkbox" id="sound" checked>鐘の音</label>
+    <label><input type="checkbox" id="music" checked>静かな音楽</label>
     <label><input type="checkbox" id="guide" checked>呼吸ガイド（4秒吸う・6秒吐く）</label>
   </div>
 </div>
@@ -122,6 +123,43 @@ function bell(n=1){
   }catch(e){}
 }
 
+let music=null;
+function musicStart(){
+  if(!$('music').checked||music)return;
+  try{
+    ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==='suspended')ctx.resume();
+    const t=ctx.currentTime,master=ctx.createGain(),lp=ctx.createBiquadFilter(),oscs=[];
+    lp.type='lowpass';lp.frequency.value=1100;
+    master.gain.setValueAtTime(0,t);master.gain.linearRampToValueAtTime(.07,t+5);
+    master.connect(lp).connect(ctx.destination);
+    // ゆっくり揺れる持続音（ド・ソ・ド・ミ）
+    [130.81,196,261.63,329.63].forEach((f,i)=>{
+      const v=ctx.createGain();v.gain.value=i===3?.12:.22;v.connect(master);
+      [-1.5,1.5].forEach(d=>{const o=ctx.createOscillator();o.type='sine';o.frequency.value=f;o.detune.value=d*3;o.connect(v);o.start(t);oscs.push(o)});
+      const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=.04+i*.023;lg.gain.value=.1;l.connect(lg).connect(v.gain);l.start(t);oscs.push(l);
+    });
+    music={master,oscs,timer:null};
+    // ときどき鳴る、やわらかい音（ペンタトニック）
+    const notes=[523.25,587.33,659.25,783.99,880,1046.5];
+    const chime=()=>{
+      if(!music)return;
+      const n=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();
+      o.type='triangle';o.frequency.value=notes[Math.floor(Math.random()*notes.length)];
+      g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.18,n+.6);g.gain.exponentialRampToValueAtTime(.0001,n+7);
+      o.connect(g).connect(master);o.start(n);o.stop(n+7.2);
+      music.timer=setTimeout(chime,5000+Math.random()*6000);
+    };
+    music.timer=setTimeout(chime,4000);
+  }catch(e){music=null}
+}
+function musicStop(){
+  if(!music)return;
+  const m=music;music=null;clearTimeout(m.timer);
+  try{const t=ctx.currentTime;m.master.gain.cancelScheduledValues(t);m.master.gain.setValueAtTime(m.master.gain.value,t);m.master.gain.linearRampToValueAtTime(0,t+2.5);
+    m.oscs.forEach(o=>o.stop(t+2.6))}catch(e){}
+}
+
 function breathe(){
   clearTimeout(breathT);
   const m=$('moon');
@@ -149,17 +187,17 @@ function start(){
   tick=setInterval(loop,250);
   $('go').textContent='一時停止';$('reset').hidden=false;$('done').hidden=true;
   document.querySelectorAll('#durs button').forEach(b=>b.disabled=true);
-  keepAwake(true);breathe();
+  keepAwake(true);breathe();musicStart();
 }
 function pause(){
   running=false;clearInterval(tick);loop();
-  $('go').textContent='つづける';$('cue').textContent='ひと休み';keepAwake(false);breathe();
+  $('go').textContent='つづける';$('cue').textContent='ひと休み';keepAwake(false);breathe();musicStop();
 }
 function reset(){
   running=false;clearInterval(tick);left=total;base=total;paint();
   $('go').textContent='はじめる';$('reset').hidden=true;$('cue').textContent='楽な姿勢で';
   document.querySelectorAll('#durs button').forEach(b=>b.disabled=false);
-  keepAwake(false);breathe();
+  keepAwake(false);breathe();musicStop();
 }
 function finish(){
   bell(3);reset();left=0;paint();$('ring').style.strokeDashoffset=0;
@@ -174,6 +212,7 @@ $('go').onclick=()=>{
 };
 $('reset').onclick=reset;
 $('guide').onchange=breathe;
+$('music').onchange=()=>{if(running&&$('music').checked)musicStart();else musicStop()};
 $('durs').onclick=e=>{
   const b=e.target.closest('button');if(!b||running)return;
   mins=+b.dataset.m;total=left=base=mins*60;
